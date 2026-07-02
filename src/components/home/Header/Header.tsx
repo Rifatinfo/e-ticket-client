@@ -46,6 +46,7 @@ const DRAWER_SECTIONS = [
     items: ['FAQ', 'Refund Policy', 'Contact Us'],
   },
 ]
+
 const Header = () => {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
@@ -67,7 +68,7 @@ const Header = () => {
               <Link
                 key={link.label}
                 href={link.to}
-                className="text-gray-700 font-medium hover:text-green-500 transition-colors"
+                className="text-gray-700 font-medium hover:text-[#1DD100] transition-colors"
               >
                 {link.label}
               </Link>
@@ -79,7 +80,7 @@ const Header = () => {
             {/* Bus pill - Desktop (outlined green) */}
             <Link
               href="/booking"
-              className="hidden md:flex items-center space-x-2 border-2 border-green-400 bg-green-50 text-green-600 px-5 py-2 rounded-lg font-semibold hover:bg-green-100 transition-colors"
+              className="hidden md:flex items-center space-x-2 border-2 border-green-100 bg-green-50 text-green-600 px-5 py-2 rounded-lg font-semibold hover:bg-green-50 transition-colors"
             >
               <span>Bus</span>
               <BusIcon className="w-5 h-5" />
@@ -90,9 +91,9 @@ const Header = () => {
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 aria-label="Account menu"
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-green-50 hover:bg-green-50 transition-colors cursor-pointer"
               >
-                <UserIcon className="w-5 h-5 text-gray-700" />
+                <UserIcon className="w-5 h-5 text-green-600" />
               </button>
               <AnimatePresence>
                 {userMenuOpen && (
@@ -331,3 +332,5 @@ const Header = () => {
 }
 
 export default Header;
+
+
