@@ -56,7 +56,7 @@ const serverFetchHelper = async (endpoint: string, options: RequestInit): Promis
     const accessToken = await getCookie("accessToken");
 
     //to stop recursion loop
-    if (endpoint !== "/auth/refresh-token") {
+    if (endpoint !== "/api/v1/auth/refresh-token") {
         await getNewAccessToken();
     }
 
@@ -94,3 +94,6 @@ export const serverFetch = {
  * serverFetch.get("/auth/me")
  * serverFetch.post("/auth/login", { body: JSON.stringify({}) })
  */
+
+
+
