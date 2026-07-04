@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
@@ -18,25 +18,19 @@ type FormErrors = {
   confirmPassword?: string;
 };
 
-type ActionState = {
-  success?: boolean;
-  message?: string;
-} | null;
-
 const RegisterForm = () => {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  const [errors, setErrors] = useState<FormErrors>({});
   const [showPassword, setShowPassword] = useState(false);
 
   const [state, formAction, isPending] = useActionState(registerUser, null);
 
-  const [isLoading, setIsLoading] = useState(false);
+  const errors = useMemo<FormErrors>(() => {
+    if (!state?.errors) return {};
+
+    return state.errors.reduce((acc: FormErrors, error: { field: keyof FormErrors; message: string }) => {
+      acc[error.field] = error.message;
+      return acc;
+    }, {});
+  }, [state]);
 
   useEffect(() => {
     if (state && !state.success && state.message) {
@@ -52,9 +46,7 @@ const RegisterForm = () => {
         title: state.message || "Account created",
       });
     }
-
-    setIsLoading(isPending);
-  }, [state, isPending]);
+  }, [state]);
 
   const primary = "#16A34A";
 
@@ -168,6 +160,7 @@ const RegisterForm = () => {
         {/* Submit */}
         <Button
           type="submit"
+          disabled={isPending}
           className="w-full py-6 text-white text-sm tracking-wide font-semibold rounded-lg transition-colors duration-300 shadow-lg flex items-center justify-center gap-2 disabled:opacity-70"
           style={{
             backgroundColor: primary,
@@ -193,8 +186,10 @@ const RegisterForm = () => {
         </div>
 
         {/* Google Button */}
-        <button 
-        className="w-full cursor-pointer py-3 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          className="w-full cursor-pointer py-3 rounded-lg border border-gray-200 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-200 flex items-center justify-center gap-3"
+        >
           {/* SVG unchanged */}
           <svg className="w-6 h-6" viewBox="0 0 24 24">
             <path
