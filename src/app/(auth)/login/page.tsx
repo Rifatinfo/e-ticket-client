@@ -1,6 +1,6 @@
+import LoginForm from "@/components/auth/LoginForm";
 
-import ShoppingIllustration, { LoginPageProps } from "@/components/modules/home/Auth/LoginPage";
-import LoginForm from "@/components/modules/home/Auth/LoginForm";
+
 
 const LoginPage = async ({
   searchParams,
@@ -14,7 +14,7 @@ const LoginPage = async ({
 
       {/* Illustration */}
       <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
-        <ShoppingIllustration />
+        {/* <ShoppingIllustration /> */}
       </div>
 
       {/* Form */}

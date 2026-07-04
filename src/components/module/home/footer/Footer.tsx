@@ -3,7 +3,7 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="w-full bg-black text-white py-12">
-      <div className="w-full max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16">
+      <div className="max-w-7xl mx-auto ">
         {/* Top Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {/* Left Section */}

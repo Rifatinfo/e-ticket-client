@@ -1,5 +1,5 @@
-import RegisterForm from "@/components/modules/home/Auth/RegisterForm";
-import RegisterIllustration from "@/components/modules/home/Auth/RegisterPage";
+import RegisterForm from "@/components/auth/RegisterForm";
+
 
 const RegisterPage = () => {
   return (
@@ -7,7 +7,7 @@ const RegisterPage = () => {
       
       {/* Illustration */}
       <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
-        <RegisterIllustration />
+        {/* <RegisterIllustration /> */}
       </div>
 
       {/* Form */}
