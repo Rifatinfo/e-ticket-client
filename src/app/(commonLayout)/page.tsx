@@ -1,4 +1,7 @@
 
+import { BusListSection } from "@/components/module/home/busListSection/BusListSection";
+import { OffersSection } from "@/components/module/home/offersSection/OffersSection";
+import { SeatBookingSection } from "@/components/module/home/seatBookingSection/SeatBookingSection";
 import Head from "next/head";
 
 export default function Home() {
@@ -15,6 +18,11 @@ export default function Home() {
       </Head>
       <main>
        
+
+
+       <OffersSection/>
+       <BusListSection/>
+       <SeatBookingSection/>
       </main>
     </>
   );
