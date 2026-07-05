@@ -114,25 +114,17 @@ const Header = () => {
                   >
                     <Link
                       href="/login"
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50"
+                      className="block px-4 py-2 text-gray-700 hover:bg-green-50"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       Login
                     </Link>
                     <Link
                       href="/register"
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50"
+                      className="block px-4 py-2 text-gray-700 hover:bg-green-50"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       Register
-                    </Link>
-                    <div className="border-t border-gray-100 my-2" />
-                    <Link
-                      href="/admin"
-                      className="block px-4 py-2 text-gray-700 hover:bg-gray-50"
-                      onClick={() => setUserMenuOpen(false)}
-                    >
-                      Admin Dashboard
                     </Link>
                   </motion.div>
                 )}

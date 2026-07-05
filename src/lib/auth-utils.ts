@@ -50,7 +50,7 @@ export const getDefaultDashboardRoute = (role: UserRole): string => {
         return "/dashboard";
     }
     if (role === "CUSTOMER") {
-        return "/";
+        return "/my-profile";
     }
     return "/";
 }

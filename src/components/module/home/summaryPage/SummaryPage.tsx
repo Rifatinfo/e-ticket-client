@@ -38,6 +38,7 @@ export function SummaryPage() {
         busName: booking.busName,
         selectedSeats: booking.selectedSeats,
         passenger: booking.passenger,
+        total: fare,
       };
 
       const res = await createOrder(payload);
@@ -53,11 +54,19 @@ export function SummaryPage() {
       if (gatewayUrl) {
         window.location.href = gatewayUrl;
       } else {
-        setError(res?.message || "Failed to start payment. Please try again.");
+        setError(
+          res?.message ||
+            res?.error ||
+            "Failed to start payment. Please try again."
+        );
       }
     } catch (err) {
       console.error(err);
-      setError("Something went wrong while starting payment.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while starting payment."
+      );
     } finally {
       setLoading(false);
     }

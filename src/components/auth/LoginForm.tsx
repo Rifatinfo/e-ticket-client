@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useActionState } from "react";
+import { useState, useEffect, useActionState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
@@ -16,18 +16,39 @@ interface SignInProps {
   redirect?: string;
 }
 
-const LoginForm: React.FC<SignInProps> = ({ redirect }) => {
-  const [errors, setErrors] = useState<{
-    email?: string;
-    password?: string;
-  }>({});
+const getSafeRedirectPath = (redirect?: string) => {
+  if (!redirect?.startsWith("/") || redirect.startsWith("//")) {
+    return "/summary";
+  }
 
+  return redirect;
+};
+
+const LoginForm: React.FC<SignInProps> = ({ redirect }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   const [state, formAction, isPending] = useActionState(loginUser, null);
 
-  const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const errors = useMemo(() => {
+    if (!state || state.success || !state.errors) {
+      return {};
+    }
+
+    return state.errors.reduce(
+      (
+        acc: { email?: string; password?: string },
+        error: { field: string; message: string }
+      ) => {
+        if (error.field === "email" || error.field === "password") {
+          acc[error.field] = error.message;
+        }
+
+        return acc;
+      },
+      {}
+    );
+  }, [state]);
 
   useEffect(() => {
     if (state) {
@@ -48,15 +69,13 @@ const LoginForm: React.FC<SignInProps> = ({ redirect }) => {
       }
     }
 
-    setIsLoading(isPending);
-  }, [state, isPending]);
+  }, [state]);
 
   const handleGoogleLogin = () => {
     setGoogleLoading(true);
 
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/google?redirect=${
-      redirect ?? "/my-profile"
-    }`;
+    const redirectPath = getSafeRedirectPath(redirect);
+    window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/google?redirect=${redirectPath}`;
   };
   return (
     <motion.div
@@ -155,7 +174,7 @@ const LoginForm: React.FC<SignInProps> = ({ redirect }) => {
         {/* Submit */}
         <Button
           type="submit"
-          // disabled={isPending}
+          disabled={isPending}
           className="w-full py-6 text-white text-sm font-semibold rounded-lg transition mt-1 shadow-lg flex items-center justify-center gap-2"
           style={{
             backgroundColor: "#16a34a",
@@ -220,7 +239,7 @@ const LoginForm: React.FC<SignInProps> = ({ redirect }) => {
 
         {/* Register */}
         <p className="text-center text-sm text-gray-500 mt-6">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/register">
             <button className="text-[#D94D1B], font-semibold hover:underline cursor-pointer">
               Create Account

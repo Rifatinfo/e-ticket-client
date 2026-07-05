@@ -38,13 +38,13 @@ export function OffersSection() {
             >
               {/* Left: discount details */}
               <div className="flex-1 min-w-0 p-5 sm:p-8 flex flex-col justify-center">
-                <h3 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-2 sm:mb-3 truncate">
+                <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3 truncate">
                   {offer.discount}
                 </h3>
-                <p className="text-gray-900 font-medium mb-1 md:text-2xl text-sm sm:text-base">
+                <p className="text-gray-900 font-medium mb-1 md:text-xl text-sm sm:text-base">
                   {offer.description}
                 </p>
-                <p className="text-xs sm:text-sm  md:text-lg text-gray-500">
+                <p className="text-xs sm:text-sm  text-gray-500">
                   {offer.validity}
                 </p>
               </div>
@@ -61,10 +61,10 @@ export function OffersSection() {
 
               {/* Right: coupon code */}
               <div className="flex-1 min-w-0 p-5 sm:p-8 flex flex-col items-center justify-center text-center">
-                <p className="text-xl sm:text-2xl md:text-4xl font-bold text-gray-900 mb-1 truncate max-w-full">
+                <p className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-1 truncate max-w-full">
                   {offer.codeLabel}
                 </p>
-                <p className="text-xs sm:text-sm md:text-xl text-gray-500">Coupon Code</p>
+                <p className="text-xs sm:text-sm md:text-lg text-gray-500">Coupon Code</p>
               </div>
             </motion.div>
           ))}

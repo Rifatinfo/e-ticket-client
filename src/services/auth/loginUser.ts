@@ -2,7 +2,6 @@
 "use server";
 
 import { parse } from "cookie";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { loginValidationZodSchema, signInSchema } from "@/zod/user.validation";
@@ -10,7 +9,7 @@ import { loginValidationZodSchema, signInSchema } from "@/zod/user.validation";
 import { zodValidator } from "@/lib/zodValidator";
 import { serverFetch } from "@/lib/server-fetch";
 import { getDefaultDashboardRoute, isValidRedirectForRole } from "@/lib/auth-utils";
-import { setCookie } from "./tokenHandlers";
+import { getAuthCookieOptions, setCookie } from "./tokenHandlers";
 
 
 export const loginUser = async (_currentState: any, formData: any): Promise<any> => {
@@ -46,6 +45,14 @@ export const loginUser = async (_currentState: any, formData: any): Promise<any>
         });
 
         const result = await res.json();
+
+        if (!result.success) {
+            return {
+                success: false,
+                message: result.message || "Login Failed. You might have entered incorrect email or password.",
+            };
+        }
+
         const setCookieHeaders = res.headers.getSetCookie();
 
         if (setCookieHeaders && setCookieHeaders.length > 0) {
@@ -67,20 +74,16 @@ export const loginUser = async (_currentState: any, formData: any): Promise<any>
             throw new Error("Tokens not found in cookies")
         }
 
-        const cookieStore = await cookies();
-
-        await setCookie("accessToken", accessTokenObject.accessToken, {
-            secure: true,
-            httpOnly: true,
-            maxAge: parseInt(accessTokenObject['Max-Age']) || 1000 * 60 * 60,
+        await setCookie("accessToken", accessTokenObject.accessToken, getAuthCookieOptions({
+            maxAge: parseInt(accessTokenObject['Max-Age']) || 60 * 60,
             path: accessTokenObject.Path || "/",
-        });
-        await setCookie("refreshToken", refreshTokenObject.refreshToken, {
-            secure: true,
-            httpOnly: true,
-            maxAge: parseInt(accessTokenObject['Max-Age']) || 1000 * 60 * 60 * 24 * 90,
+            sameSite: accessTokenObject['SameSite']?.toLowerCase(),
+        }));
+        await setCookie("refreshToken", refreshTokenObject.refreshToken, getAuthCookieOptions({
+            maxAge: parseInt(refreshTokenObject['Max-Age']) || 60 * 60 * 24 * 90,
             path: refreshTokenObject.Path || "/",
-        });
+            sameSite: refreshTokenObject['SameSite']?.toLowerCase(),
+        }));
         type UserRole = "ADMIN" | "CUSTOMER";
 
 
@@ -113,21 +116,22 @@ export const loginUser = async (_currentState: any, formData: any): Promise<any>
         // const redirectPath = redirectTo ? redirectTo.toString() : getDefaultDashboardRoute(userRole as UserRole);
         // redirect(redirectPath);
 
-        if (!result.success) {
-            throw new Error("Login Failed");
-        }
-    
-
         let redirectPath = getDefaultDashboardRoute(userRole);
 
         if (redirectTo) {
             const requestedPath = redirectTo.toString();
 
-            if (isValidRedirectForRole(requestedPath, userRole)) {
+            if (
+                requestedPath.startsWith("/") &&
+                !requestedPath.startsWith("//") &&
+                isValidRedirectForRole(requestedPath, userRole)
+            ) {
                 redirectPath = requestedPath;
             }
         }
-        redirect(`${redirectPath}?loggedIn=true`);
+        const redirectUrl = new URL(redirectPath, "http://localhost");
+        redirectUrl.searchParams.set("loggedIn", "true");
+        redirect(`${redirectUrl.pathname}${redirectUrl.search}`);
     } catch (error: any) {
         // Re-throw NEXT_REDIRECT errors so Next.js can handle them
         if (error?.digest?.startsWith('NEXT_REDIRECT')) {

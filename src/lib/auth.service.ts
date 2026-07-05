@@ -6,7 +6,7 @@ import { parse } from "cookie";
 // import { forgotPasswordSchema } from "@/zod/user.validation";
 // import { changePasswordSchema, resetPasswordSchema } from "@/zod/auth.validation";
 
-import { deleteCookie, getCookie, setCookie } from "@/services/auth/tokenHandlers";
+import { deleteCookie, getAuthCookieOptions, getCookie, setCookie } from "@/services/auth/tokenHandlers";
 import { verifyAccessToken } from "./jwtHanlders";
 import { serverFetch } from "./server-fetch";
 import { zodValidator } from "./zodValidator";
@@ -88,22 +88,18 @@ export async function getNewAccessToken() {
         }
 
         await deleteCookie("accessToken");
-        await setCookie("accessToken", accessTokenObject.accessToken, {
-            secure: true,
-            httpOnly: true,
-            maxAge: parseInt(accessTokenObject['Max-Age']) || 1000 * 60 * 60,
+        await setCookie("accessToken", accessTokenObject.accessToken, getAuthCookieOptions({
+            maxAge: parseInt(accessTokenObject['Max-Age']) || 60 * 60,
             path: accessTokenObject.Path || "/",
             sameSite: accessTokenObject['SameSite'] || "none",
-        });
+        }));
 
         await deleteCookie("refreshToken");
-        await setCookie("refreshToken", refreshTokenObject.refreshToken, {
-            secure: true,
-            httpOnly: true,
-            maxAge: parseInt(refreshTokenObject['Max-Age']) || 1000 * 60 * 60 * 24 * 90,
+        await setCookie("refreshToken", refreshTokenObject.refreshToken, getAuthCookieOptions({
+            maxAge: parseInt(refreshTokenObject['Max-Age']) || 60 * 60 * 24 * 90,
             path: refreshTokenObject.Path || "/",
             sameSite: refreshTokenObject['SameSite'] || "none",
-        });
+        }));
 
         if (!result.success) {
             throw new Error(result.message || "Token refresh failed");
