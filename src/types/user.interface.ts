@@ -16,3 +16,12 @@ export interface UserInfo {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface IUser {
+    id: number;
+    name: string;
+    email: string;
+    password?: string | null;
+    role: UserRole;
+    created_at: string;
+}

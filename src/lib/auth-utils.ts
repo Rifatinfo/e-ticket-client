@@ -9,7 +9,7 @@ export type RouteConfig = {
 export const authRoutes = ["/login", "/register", "/forgot-password", ];
 
 export const commonProtectedRoutes: RouteConfig = {
-    exact: ["/my-profile", "/settings", "/change-password", "/reset-password", "/summary"],
+    exact: [ "/settings", "/change-password", "/reset-password", "/summary"],
     patterns: [], 
 }
 
@@ -50,7 +50,7 @@ export const getDefaultDashboardRoute = (role: UserRole): string => {
         return "/dashboard";
     }
     if (role === "CUSTOMER") {
-        return "/my-profile";
+        return "/summary";
     }
     return "/";
 }
