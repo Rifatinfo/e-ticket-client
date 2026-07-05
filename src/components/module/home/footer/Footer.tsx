@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function Footer() {
@@ -25,7 +26,7 @@ export function Footer() {
             />
           </div>
         </div>
-
+         
         {/* Bottom Section */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-gray-400 text-center md:text-left">
@@ -54,6 +55,19 @@ export function Footer() {
               Privacy policy
             </Link>
           </div>
+        </div>
+
+
+        <div className="w-full  relative h-14 mt-8 md:mr-20 mr-10">
+          {/* Centered Text */}
+
+          {/* Image */}
+          <Image
+            src="/assets/payment_image.png"
+            alt="Payment"
+            fill
+            className="object-contain"
+          />
         </div>
       </div>
     </footer>

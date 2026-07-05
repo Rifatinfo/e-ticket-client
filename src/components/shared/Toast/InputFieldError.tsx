@@ -1,4 +1,5 @@
-import { FieldDescription } from "../ui/field";
+
+import { FieldDescription } from "@/components/ui/field";
 import { getInputFieldError, IInputErrorState } from "./getInputFieldError";
 
 
