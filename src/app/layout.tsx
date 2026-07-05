@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
 import { cn } from "@/lib/utils";
 import { SeatBookingProvider } from "./providers/SeatBookingProvider";
 
@@ -43,15 +42,7 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          disableTransitionOnChange
-        >
-          <SeatBookingProvider>
-            {children}
-          </SeatBookingProvider>
-        </ThemeProvider>
+        <SeatBookingProvider>{children}</SeatBookingProvider>
       </body>
     </html>
   );

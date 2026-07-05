@@ -5,18 +5,28 @@ import { BookingState } from "@/types/booking";
 
 type CreateOrderPayload = Pick<
   BookingState,
-  "busName" | "selectedSeats" | "passenger"
+  "busName" | "selectedSeats" | "passenger" | "total"
 >;
 
 export const createOrder = async (payload: CreateOrderPayload) => {
   try {
+    const totalAmount = payload.total || payload.selectedSeats.length * 550;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const bookingPayload = {
       busName: payload.busName,
       seats: payload.selectedSeats,
+      selectedSeats: payload.selectedSeats,
+      total: totalAmount,
+      amount: totalAmount,
+      totalAmount,
+      passenger: payload.passenger,
       name: payload.passenger.name,
       phone: payload.passenger.phone,
       email: payload.passenger.email,
       address: payload.passenger.address,
+      successUrl: `${appUrl}/payment/success`,
+      failUrl: `${appUrl}/summary?payment=failed`,
+      cancelUrl: `${appUrl}/summary?payment=cancelled`,
     };
 
     const res = await serverFetch.post("/api/v1/booking/create-booking", {
@@ -26,7 +36,25 @@ export const createOrder = async (payload: CreateOrderPayload) => {
       body: JSON.stringify(bookingPayload),
     });
 
-    const data = await res.json();
+    const responseText = await res.text();
+    let data = null;
+
+    try {
+      data = responseText ? JSON.parse(responseText) : null;
+    } catch {
+      data = null;
+    }
+
+    if (!res.ok) {
+      return {
+        success: false,
+        message:
+          data?.message ||
+          data?.error ||
+          responseText ||
+          `Failed to start payment. Server returned ${res.status}.`,
+      };
+    }
 
     return data;
   } catch (err) {

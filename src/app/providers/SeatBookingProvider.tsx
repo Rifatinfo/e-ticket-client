@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -45,50 +46,73 @@ export function SeatBookingProvider({
   children: ReactNode;
 }) {
   const [booking, setBooking] = useState<BookingState>(initialState);
+  const [storageReady, setStorageReady] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem("booking");
+    let isMounted = true;
 
-    if (stored) {
-      setBooking(JSON.parse(stored));
-    }
+    queueMicrotask(() => {
+      if (!isMounted) {
+        return;
+      }
+
+      const stored = localStorage.getItem("booking");
+
+      if (stored) {
+        try {
+          setBooking(JSON.parse(stored));
+        } catch {
+          localStorage.removeItem("booking");
+        }
+      }
+
+      setStorageReady(true);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {
+    if (!storageReady) {
+      return;
+    }
+
     if (booking.selectedSeats.length === 0) {
       localStorage.removeItem("booking");
       return;
     }
 
     localStorage.setItem("booking", JSON.stringify(booking));
-  }, [booking]);
+  }, [booking, storageReady]);
 
-  const setSeats = (seats: string[]) => {
+  const setSeats = useCallback((seats: string[]) => {
     setBooking((prev) => ({
       ...prev,
       selectedSeats: seats,
       total: seats.length * 550,
     }));
-  };
+  }, []);
 
-  const setPassenger = (passenger: PassengerInfo) => {
+  const setPassenger = useCallback((passenger: PassengerInfo) => {
     setBooking((prev) => ({
       ...prev,
       passenger,
     }));
-  };
+  }, []);
 
-  const setBusName = (busName: string) => {
+  const setBusName = useCallback((busName: string) => {
     setBooking((prev) => ({
       ...prev,
       busName,
     }));
-  };
+  }, []);
 
-  const clearBooking = () => {
+  const clearBooking = useCallback(() => {
     localStorage.removeItem("booking");
     setBooking(initialState);
-  };
+  }, []);
 
   return (
     <SeatBookingContext.Provider
