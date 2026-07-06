@@ -1,7 +1,12 @@
 'use client';
 import { motion } from 'framer-motion'
-import Link from 'next/link';
 export function HeroSection() {
+  const scrollToSeatBooking = () => {
+    document
+      .getElementById("seat-booking-section")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section className="w-full py-2 md:py-4">
       <div className="max-w-7xl mx-auto">
@@ -81,12 +86,13 @@ export function HeroSection() {
                 duration: 0.6,
               }}
             >
-              <Link
-                href="/booking"
-                className="inline-block bg-green-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors"
+              <button
+                type="button"
+                onClick={scrollToSeatBooking}
+                className="inline-block bg-green-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors cursor-pointer"
               >
                 Buy Tickets
-              </Link>
+              </button>
             </motion.div>
           </div>
         </motion.div>

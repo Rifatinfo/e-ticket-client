@@ -9,7 +9,7 @@ export type RouteConfig = {
 export const authRoutes = ["/login", "/register", "/forgot-password", ];
 
 export const commonProtectedRoutes: RouteConfig = {
-    exact: [ "/settings", "/change-password", "/reset-password", "/summary"],
+    exact: [ "/my-bookings", "/change-password", "/reset-password", "/summary"],
     patterns: [], 
 }
 

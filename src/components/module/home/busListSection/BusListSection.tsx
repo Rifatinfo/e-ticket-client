@@ -3,7 +3,17 @@
 import { ArmchairIcon } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Image from 'next/image';
+import { useSeatBooking } from '@/app/providers/SeatBookingProvider';
+
+const TOTAL_SEATS = 40;
+
 export function BusListSection() {
+  const { booking, bookedSeatsCount } = useSeatBooking();
+  const seatsLeft = Math.max(
+    TOTAL_SEATS - bookedSeatsCount - booking.selectedSeats.length,
+    0,
+  );
+
   return (
     <section className="w-full">
       <div className="max-w-7xl mx-auto ">
@@ -43,9 +53,9 @@ export function BusListSection() {
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 bg-green-50 px-3 py-1.5 rounded-lg text-green-600 font-medium whitespace-nowrap text-lg">
+                <span className="inline-flex items-center gap-1.5 bg-blue-50 px-3 py-1.5 rounded-lg text-blue-600 font-medium whitespace-nowrap text-lg">
                   <ArmchairIcon className="w-7 h-7" />
-                  40 Seats left
+                  {seatsLeft} Seats left
                 </span>
               </div>
 

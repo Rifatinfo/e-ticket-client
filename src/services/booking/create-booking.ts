@@ -8,6 +8,30 @@ type CreateOrderPayload = Pick<
   "busName" | "selectedSeats" | "passenger" | "total"
 >;
 
+const cleanErrorMessage = (responseText: string, status: number) => {
+  if (!responseText.trim()) {
+    return `Failed to start payment. Server returned ${status}.`;
+  }
+
+  const text = responseText
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const errorMatch = text.match(/Error:\s*([^<]+?)(?:\s+at\s+|$)/);
+
+  return (
+    errorMatch?.[1]?.trim() ||
+    text ||
+    `Failed to start payment. Server returned ${status}.`
+  );
+};
+
 export const createOrder = async (payload: CreateOrderPayload) => {
   try {
     const totalAmount = payload.total || payload.selectedSeats.length * 550;
@@ -51,8 +75,7 @@ export const createOrder = async (payload: CreateOrderPayload) => {
         message:
           data?.message ||
           data?.error ||
-          responseText ||
-          `Failed to start payment. Server returned ${res.status}.`,
+          cleanErrorMessage(responseText, res.status),
       };
     }
 

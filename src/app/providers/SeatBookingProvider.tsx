@@ -14,7 +14,11 @@ import { BookingState, PassengerInfo } from "@/types/booking";
 interface SeatBookingContextType {
   booking: BookingState;
 
+  bookedSeatsCount: number;
+
   setSeats: (seats: string[]) => void;
+
+  setBookedSeatsCount: (count: number) => void;
 
   setPassenger: (passenger: PassengerInfo) => void;
 
@@ -46,6 +50,7 @@ export function SeatBookingProvider({
   children: ReactNode;
 }) {
   const [booking, setBooking] = useState<BookingState>(initialState);
+  const [bookedSeatsCount, setBookedSeatsCount] = useState(0);
   const [storageReady, setStorageReady] = useState(false);
 
   useEffect(() => {
@@ -118,7 +123,9 @@ export function SeatBookingProvider({
     <SeatBookingContext.Provider
       value={{
         booking,
+        bookedSeatsCount,
         setSeats,
+        setBookedSeatsCount,
         setPassenger,
         setBusName,
         clearBooking,

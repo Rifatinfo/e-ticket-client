@@ -1,5 +1,5 @@
-'use client'
-import { useState } from 'react'
+"use client";
+import { useState } from "react";
 import {
   UserIcon,
   SearchIcon,
@@ -11,48 +11,48 @@ import {
   MinusIcon,
   MapPinIcon,
   HeadphonesIcon,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 const NAV_LINKS = [
   {
-    label: 'Home',
-    to: '/',
+    label: "Home",
+    to: "/",
   },
   {
-    label: 'About',
-    to: '/about',
+    label: "About",
+    to: "/",
   },
   {
-    label: 'Destination',
-    to: '/destination',
+    label: "Destination",
+    to: "/",
   },
   {
-    label: 'Search',
-    to: '/search',
+    label: "My Bookings",
+    to: "/my-bookings",
   },
-]
+];
 const DRAWER_SECTIONS = [
   {
-    label: 'Categories',
-    items: ['AC Bus', 'Non-AC Bus', 'Business Class', 'Sleeper Coach'],
+    label: "Categories",
+    items: ["AC Bus", "Non-AC Bus", "Business Class", "Sleeper Coach"],
   },
   {
-    label: 'Destinations',
-    items: ['Dhaka', 'Sylhet', 'Chittagong', 'Bogura'],
+    label: "Destinations",
+    items: ["Dhaka", "Sylhet", "Chittagong", "Bogura"],
   },
   {
-    label: 'Help & Support',
-    items: ['FAQ', 'Refund Policy', 'Contact Us'],
+    label: "Help & Support",
+    items: ["FAQ", "Refund Policy", "Contact Us"],
   },
-]
+];
 
 const Header = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
-  const [expanded, setExpanded] = useState<string | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const toggleSection = (label: string) =>
-    setExpanded((prev) => (prev === label ? null : label))
+    setExpanded((prev) => (prev === label ? null : label));
   return (
     <header className="w-full bg-white shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto ">
@@ -114,17 +114,24 @@ const Header = () => {
                   >
                     <Link
                       href="/login"
-                      className="block px-4 py-2 text-gray-700 hover:bg-green-50"
+                      className="block px-4 py-2 hover:bg-green-50 hover:text-green-600"
                       onClick={() => setUserMenuOpen(false)}
                     >
-                      Login
+                      📝 Login
                     </Link>
                     <Link
                       href="/register"
-                      className="block px-4 py-2 text-gray-700 hover:bg-green-50"
+                      className="block px-4 py-2 hover:bg-green-50 hover:text-green-600"
                       onClick={() => setUserMenuOpen(false)}
                     >
-                      Register
+                     🔑 Register
+                    </Link>
+                    <Link
+                      href="/profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2 hover:bg-green-50 hover:text-green-600"
+                    >
+                      👤 My Profile
                     </Link>
                   </motion.div>
                 )}
@@ -165,18 +172,18 @@ const Header = () => {
             {/* Panel */}
             <motion.div
               initial={{
-                x: '-100%',
+                x: "-100%",
               }}
               animate={{
                 x: 0,
               }}
               exit={{
-                x: '-100%',
+                x: "-100%",
               }}
               transition={{
-                type: 'tween',
+                type: "tween",
                 duration: 0.3,
-                ease: 'easeOut',
+                ease: "easeOut",
               }}
               className="fixed top-0 left-0 bottom-0 w-[85%] max-w-sm bg-white z-50 md:hidden flex flex-col shadow-2xl"
             >
@@ -222,7 +229,6 @@ const Header = () => {
                     className="flex items-center justify-between px-5 py-4 border-b border-gray-100 text-gray-800 font-semibold uppercase tracking-wide text-sm hover:bg-gray-50"
                   >
                     {link.label}
-
                   </Link>
                 ))}
 
@@ -248,7 +254,7 @@ const Header = () => {
                             opacity: 0,
                           }}
                           animate={{
-                            height: 'auto',
+                            height: "auto",
                             opacity: 1,
                           }}
                           exit={{
@@ -320,9 +326,7 @@ const Header = () => {
         )}
       </AnimatePresence>
     </header>
-  )
-}
+  );
+};
 
 export default Header;
-
-
