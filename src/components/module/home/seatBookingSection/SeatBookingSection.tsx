@@ -4,15 +4,18 @@ import { Fragment, useEffect, useState } from "react";
 import { ArmchairIcon, CircleDotIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
 import { useSeatBooking } from "@/app/providers/SeatBookingProvider";
 import { getBookedSeats } from "@/services/booking/get-booked-seats";
 
 const PRICE_PER_SEAT = 550;
+const MAX_SELECTED_SEATS = 4;
 const rows = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
 const columns = [1, 2, 3, 4];
 
 export function SeatBookingSection() {
-  const { booking, setSeats, setPassenger } = useSeatBooking();
+  const { booking, setSeats, setBookedSeatsCount, setPassenger } =
+    useSeatBooking();
   const [bookedSeats, setBookedSeats] = useState<string[]>([]);
   const [loadingBookedSeats, setLoadingBookedSeats] = useState(true);
   const [bookedSeatError, setBookedSeatError] = useState("");
@@ -36,10 +39,12 @@ export function SeatBookingSection() {
 
         if (isMounted) {
           setBookedSeats(seats);
+          setBookedSeatsCount(seats.length);
         }
       } catch (error) {
         if (isMounted) {
           setBookedSeats([]);
+          setBookedSeatsCount(0);
           setBookedSeatError(
             error instanceof Error
               ? error.message
@@ -58,7 +63,7 @@ export function SeatBookingSection() {
     return () => {
       isMounted = false;
     };
-  }, [booking.busName]);
+  }, [booking.busName, setBookedSeatsCount]);
 
   useEffect(() => {
     const availableSelectedSeats = booking.selectedSeats.filter(
@@ -75,7 +80,24 @@ export function SeatBookingSection() {
       return;
     }
 
-    const updated = booking.selectedSeats.includes(seat)
+    const isSelected = booking.selectedSeats.includes(seat);
+
+    if (!isSelected && booking.selectedSeats.length >= MAX_SELECTED_SEATS) {
+      Swal.fire({
+        icon: "error",
+        title: "LIMIT EXCEEDED",
+        text: `Only ${MAX_SELECTED_SEATS} seats can be booked by one user.`,
+        confirmButtonText: "Got it",
+        customClass: {
+          confirmButton:
+            "bg-green-500 text-white px-12 py-2 rounded cursor-pointer",
+        },
+        buttonsStyling: false,
+      });
+      return;
+    }
+
+    const updated = isSelected
       ? booking.selectedSeats.filter((selectedSeat) => selectedSeat !== seat)
       : [...booking.selectedSeats, seat];
 
@@ -116,7 +138,7 @@ export function SeatBookingSection() {
   };
 
   return (
-    <section className="w-full">
+    <section id="seat-booking-section" className="w-full scroll-mt-24">
       <div className="max-w-7xl mx-auto my-10">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-0">
           <div className="flex-1 lg:pr-10">

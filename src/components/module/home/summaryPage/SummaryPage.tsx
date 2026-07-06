@@ -9,14 +9,16 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
 import { useSeatBooking } from "@/app/providers/SeatBookingProvider";
 import { createOrder } from "@/services/booking/create-booking";
+import { getBookedSeats } from "@/services/booking/get-booked-seats";
 
 
 const PRICE_PER_SEAT = 550;
 
 export function SummaryPage() {
-  const { booking, clearBooking } = useSeatBooking();
+  const { booking, setSeats, clearBooking } = useSeatBooking();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -30,10 +32,41 @@ export function SummaryPage() {
   };
 
   const handleCheckout = async () => {
-    if (seats.length === 0) return;
+    if (loading || seats.length === 0) return;
+
     setLoading(true);
     setError("");
+
     try {
+      const bookedSeats = await getBookedSeats(booking.busName);
+      const unavailableSeats = seats.filter((seat) =>
+        bookedSeats.includes(seat)
+      );
+
+      if (unavailableSeats.length > 0) {
+        const availableSelectedSeats = seats.filter(
+          (seat) => !bookedSeats.includes(seat)
+        );
+        const message = `Seat ${unavailableSeats.join(
+          ", "
+        )} already booked or unavailable. Please choose another seat.`;
+
+        setSeats(availableSelectedSeats);
+        setError(message);
+        Swal.fire({
+          icon: "warning",
+          title: "Seat unavailable",
+          text: message,
+          confirmButtonText: "Choose seats",
+          customClass: {
+            confirmButton:
+              "bg-green-500 text-white px-8 py-2 rounded cursor-pointer",
+          },
+          buttonsStyling: false,
+        });
+        return;
+      }
+
       const payload = {
         busName: booking.busName,
         selectedSeats: booking.selectedSeats,

@@ -1,36 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CheckCircleIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { useSeatBooking } from "@/app/providers/SeatBookingProvider";
+import Link from "next/link";
+import { BookingState } from "@/types/booking";
+
+const subscribeToHydration = (onStoreChange: () => void) => {
+  const timeoutId = window.setTimeout(onStoreChange, 0);
+
+  return () => window.clearTimeout(timeoutId);
+};
+
+const getClientHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 
 const SuccessPage = () => {
   const { booking, clearBooking } = useSeatBooking();
-  const [confirmedBooking] = useState(() => {
-    if (typeof window === "undefined") {
-      return booking;
-    }
-
-    const storedBooking = localStorage.getItem("booking");
-    if (storedBooking) {
-      try {
-        return JSON.parse(storedBooking);
-      } catch {
-        return booking;
-      }
-    }
-
-    return booking;
-  });
+  const [confirmedBooking, setConfirmedBooking] =
+    useState<BookingState>(booking);
+  const initialized = useRef(false);
+  const hasHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot
+  );
+  const selectedSeats = hasHydrated ? confirmedBooking.selectedSeats : [];
+  const totalPaid = hasHydrated ? confirmedBooking.total : 0;
 
   useEffect(() => {
-    clearBooking();
-  }, [clearBooking]);
+    if (initialized.current) {
+      return;
+    }
+
+    initialized.current = true;
+
+    queueMicrotask(() => {
+      const storedBooking = localStorage.getItem("booking");
+
+      if (storedBooking) {
+        try {
+          setConfirmedBooking(JSON.parse(storedBooking));
+        } catch {
+          setConfirmedBooking(booking);
+        }
+      }
+
+      clearBooking();
+    });
+  }, [booking, clearBooking]);
 
   return (
     <div className="w-full min-h-screen bg-gray-50">
-      
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div
           initial={{
@@ -56,7 +78,7 @@ const SuccessPage = () => {
               }}
               transition={{
                 delay: 0.2,
-                type: 'spring',
+                type: "spring",
                 stiffness: 200,
               }}
               className="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4"
@@ -98,8 +120,8 @@ const SuccessPage = () => {
               <div className="flex justify-between items-center">
                 <span className="text-gray-600">Seat(s)</span>
                 <span className="font-semibold text-gray-900">
-                  {confirmedBooking.selectedSeats.length > 0
-                    ? confirmedBooking.selectedSeats.join(", ")
+                  {selectedSeats.length > 0
+                    ? selectedSeats.join(", ")
                     : "-"}
                 </span>
               </div>
@@ -119,24 +141,24 @@ const SuccessPage = () => {
                     Total Paid
                   </span>
                   <span className="text-2xl font-bold text-green-600">
-                    BDT {confirmedBooking.total || 0}
+                    BDT {totalPaid || 0}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            <button className="flex items-center justify-center space-x-2 bg-green-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-600 transition-colors">
-              <span>Continue</span>
-            </button>
+          <div className="mb-8">
+            <Link href="/">
+              <button className="w-full cursor-pointer bg-green-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-600 transition-colors">
+                Continue
+              </button>
+            </Link>
           </div>
-
         </motion.div>
       </main>
-    
     </div>
-)
-}
+  );
+};
 
 export default SuccessPage;
