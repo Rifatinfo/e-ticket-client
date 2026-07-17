@@ -14,6 +14,7 @@ const LoginPage = async ({
 
       {/* Illustration */}
       <div className="hidden lg:flex lg:w-1/2 xl:w-[55%]">
+      
         {/* <ShoppingIllustration /> */}
       </div>
 
